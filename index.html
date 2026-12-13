@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!-- HTML = the STRUCTURE (what is on the page). CSS styles it, JavaScript makes it work. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NovaPay · Banking made simple</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loader" class="loader hidden"><i></i></div>
+<div id="toasts"></div>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row"><button class="ghost" id="dlgNo">Cancel</button><button id="dlgYes">Confirm</button></div></dialog>
+
+<!-- ===== AUTH ===== -->
+<section id="auth">
+  <div class="auth-hero">
+    <div class="logo">N</div><h1>NovaPay</h1><p>Banking made simple.</p>
+    <small>Demo simulator. No real money, cards or banks are involved.</small>
+  </div>
+  <div class="auth-box">
+    <div class="tabs"><button class="on" data-tab="login">Log in</button><button data-tab="signup">Create account</button></div>
+    <form id="login" class="form">
+      <label>Email or phone<input id="lId" required placeholder="you@example.com or 03XX XXXXXXX"></label>
+      <label>Password<span class="pw"><input id="lPw" type="password" required minlength="6" placeholder="At least 6 characters"><button type="button" class="eyeBtn" data-eye="lPw">Show</button></span></label>
+      <div class="row between"><label class="chk"><input type="checkbox" id="lRem"> Remember me</label><a href="#" id="forgot">Forgot password?</a></div>
+      <button>Log in</button>
+    </form>
+    <form id="signup" class="form hidden">
+      <label>Full name<input id="sName" required></label>
+      <label>Email address<input id="sEmail" type="email" required></label>
+      <label>Phone number<input id="sPhone" type="tel" required pattern="[0-9+ \-]{10,15}" placeholder="03XX XXXXXXX"></label>
+      <label>Password<input id="sPw" type="password" required minlength="8"></label>
+      <label>Confirm password<input id="sPw2" type="password" required minlength="8"></label>
+      <label class="chk"><input type="checkbox" id="sTerms"> I accept the terms and understand this is a demo</label>
+      <button>Create account</button>
+    </form>
+    <p class="note">Passwords are checked but never saved. Only your name, email and phone stay in this browser.</p>
+    <p class="note"><a target="_blank" rel="noopener" href="firefox://open-url?url=https%3A%2F%2Fclaude.ai%2Fartifact%2FXd9wCSkjQvGnHx9Dq7voJ8">Open in Firefox</a> · <a href="#" class="copyLink">Copy page link</a></p>
+  </div>
+</section>
+
+<!-- ===== VERIFICATION (demo) ===== -->
+<section id="kyc" class="hidden"><div class="auth-box">
+  <div class="steps" id="steps"><i class="on"></i><i></i><i></i></div>
+  <form class="form kstep" id="k1"><h3>Identity and bank details</h3>
+    <p class="note">Demo only. Use made-up numbers, not your real CNIC or bank account. Only the last digits are kept.</p>
+    <label>CNIC number<input id="kCnic" maxlength="15" required inputmode="numeric" placeholder="12345-1234567-1" pattern="[0-9]{5}-?[0-9]{7}-?[0-9]"></label>
+    <label>Bank<select id="kBank"></select></label>
+    <label>Account title<input id="kTitle" required></label>
+    <label>IBAN or account number<input id="kIban" required placeholder="PK00 DEMO 0000 0000 0000 0000"></label>
+    <button>Continue</button></form>
+  <form class="form kstep hidden" id="k2"><h3>Verify your mobile number</h3>
+    <p class="note" id="otpMsg"></p>
+    <label>6-digit code<input id="kOtp" class="otp" inputmode="numeric" maxlength="6" required pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+    <div class="row"><button>Verify</button><button type="button" class="ghost" id="otpResend">Resend code</button></div></form>
+  <div class="form kstep hidden" id="k3"><h3>Verify this device</h3>
+    <p><b id="devLabel"></b></p>
+    <p class="note">Trusting this device means NovaPay will recognise it next time. This is a simulation based on your browser details.</p>
+    <button id="trust">Trust this device</button></div>
+</div></section>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+  <nav id="nav"></nav>
+  <main>
+    <header class="top">
+      <h2 id="title"></h2>
+      <div class="row"><button class="icon" id="bell" aria-label="Notifications">🔔<b id="dot"></b></button><button class="icon" id="theme" aria-label="Toggle theme">🌓</button></div>
+    </header>
+
+    <!-- Dashboard -->
+    <section class="view" id="v-dashboard">
+      <div class="grid">
+        <div class="bal">
+          <p id="hello"></p>
+          <div class="amt"><h1 id="bal"></h1><button class="eye" id="eye" aria-label="Show or hide balance">👁</button></div>
+          <p class="acct" id="acct"></p>
+          <div class="acts">
+            <button data-go="payments" data-sub="add">＋ Add money</button>
+            <button data-go="payments" data-sub="send">➤ Send</button>
+            <button data-go="payments" data-sub="topup">📱 Top-up</button>
+            <button data-go="payments" data-sub="bills">💡 Bills</button>
+            <button data-go="payments" data-sub="qr">▦ QR</button>
+          </div>
+        </div>
+        <div class="panel"><h3>Spending this month</h3><div id="cats"></div></div>
+        <div class="panel"><h3>Monthly spending (Rs. thousands)</h3><div id="chart" class="chart"></div></div>
+        <div class="panel wide"><h3>Recent transactions</h3><ul id="recent" class="list"></ul></div>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="view hidden" id="v-cards">
+      <div class="grid two">
+        <div>
+          <div class="chips" id="cardPick" style="margin-bottom:14px"></div>
+          <div class="vcard" id="vcard">
+            <div class="row between"><b id="cBrand">NovaPay</b><span id="cState">Active</span></div>
+            <div class="row between"><div class="row"><div class="chip"></div><svg class="nfc" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 8c2 2.5 2 5.5 0 8"/><path d="M11 5.5c3.5 3.8 3.5 9.2 0 13"/><path d="M15 3c5 5 5 13 0 18"/></svg></div><span class="tier" id="cTier"></span></div>
+            <div class="num" id="cNum"></div>
+            <div class="row between"><div><small>Cardholder</small><br><span id="cName"></span></div><div><small>Valid thru</small><br><span id="cExp"></span></div><div><small>CVV</small><br><span id="cCvv"></span></div><div class="net" id="cNet"></div></div>
+          </div>
+          <p class="note">Demo card with fictional numbers. It cannot be used anywhere.</p>
+          <div class="panel" style="margin-top:18px"><h3>Card details (demo)</h3><ul class="list" id="cInfo"></ul></div>
+          <p class="note" id="cPerk"></p>
+        </div>
+        <div class="panel"><h3>Card controls</h3>
+          <div class="stack">
+            <div><label>Daily spending limit: <b id="limVal"></b><input type="range" id="limRange" min="5000" step="5000"></label><p class="note" style="margin:6px 0 0">Applies to payments you make while this card is selected. The slider stops at this card’s maximum.</p></div>
+            <button id="cShow">Show details</button>
+            <button class="ghost" id="cPin">Add PIN</button>
+            <button class="ghost" id="cCopy">Copy card details</button>
+            <button class="ghost" id="cFreeze">Freeze card</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Payments -->
+    <section class="view hidden" id="v-payments">
+      <div class="subtabs" id="subtabs">
+        <button data-sub="send">Send money</button><button data-sub="add">Add money</button><button data-sub="topup">Mobile top-up</button><button data-sub="bills">Bills</button><button data-sub="qr">QR pay</button>
+      </div>
+      <div class="panel narrow">
+        <form class="form sub" id="p-send"><h3>Send money (simulated)</h3>
+          <label>Recipient name<input name="name" required></label>
+          <label>Recipient bank<input name="bank" id="sBank" list="bankList" required autocomplete="off" placeholder="Search bank, e.g. Meezan"></label><datalist id="bankList"></datalist>
+          <label>IBAN or account number<input name="acct" required placeholder="10–24 letters or digits"></label>
+          <label>Amount (PKR)<input name="amt" type="number" min="1" step="0.01" required></label>
+          <label>Description<input name="desc" placeholder="Optional"></label>
+          <button>Review transfer</button>
+        </form>
+        <form class="form sub" id="p-add"><h3>Add money (simulated deposit)</h3>
+          <label>Amount (PKR)<input name="amt" type="number" min="1" step="0.01" required></label>
+          <label>Payment method<select name="m"><option>Demo bank transfer</option><option>Demo debit card</option><option>Demo mobile wallet</option></select></label>
+          <button>Review deposit</button>
+        </form>
+        <form class="form sub" id="p-topup"><h3>Mobile top-up (simulated)</h3>
+          <label>Network<select name="n"><option>Jazz</option><option>Zong</option><option>Telenor</option><option>Ufone</option></select></label>
+          <label>Mobile number<input name="no" required pattern="[0-9 \-]{10,13}" placeholder="03XX XXXXXXX"></label>
+          <label>Amount (PKR)<select name="amt"><option>100</option><option>300</option><option>500</option><option>1000</option></select></label>
+          <button>Review top-up</button>
+        </form>
+        <form class="form sub" id="p-bills"><h3>Utility bill (simulated)</h3>
+          <label>Company<select name="n"><option>K-Electric</option><option>SNGPL</option><option>PTCL</option><option>Water board</option></select></label>
+          <label>Consumer number<input name="no" required pattern="[0-9]{6,14}" placeholder="6–14 digits"></label>
+          <label>Amount (PKR)<input name="amt" type="number" min="1" required></label>
+          <button>Review payment</button>
+        </form>
+        <div class="sub center" id="p-qr"><h3>QR payment (demo)</h3><div id="qrBox"></div><p class="note">Fictional QR code. Tap the button to pretend a shop scanned it.</p><button id="qrPay">Simulate Rs. 750 payment</button></div>
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section class="view hidden" id="v-transactions">
+      <div class="panel">
+        <div class="row wrap">
+          <input id="q" class="search" placeholder="Search name, ID or type">
+          <div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="in">Income</button><button data-f="out">Expenses</button></div>
+          <button class="ghost" id="csv">Download CSV</button><button class="ghost" id="pdf">Save as PDF</button>
+        </div>
+        <div class="scroll"><table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Type</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody id="tbody"></tbody></table></div>
+        <p class="note" id="empty"></p>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view hidden" id="v-profile">
+      <div class="panel narrow">
+        <div class="center"><div class="ava" id="pAva"></div><h3 id="pName"></h3><p class="note" id="pAcct"></p><span class="badge">Account status: Demo</span><p class="note" id="kycInfo"></p></div>
+        <form class="form" id="pForm"><label>Full name<input id="eName" required></label><label>Email<input id="eEmail" type="email" required></label><label>Phone<input id="ePhone" required></label><button>Save profile</button></form>
+        <button class="ghost danger" id="logout">Log out</button>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view hidden" id="v-settings">
+      <div class="grid two">
+        <div class="panel"><h3>Preferences</h3>
+          <label class="chk"><input type="checkbox" id="sDark"> Dark mode</label>
+          <button class="ghost" id="reset">Reset demo data</button>
+          <p class="note"><a target="_blank" rel="noopener" href="firefox://open-url?url=https%3A%2F%2Fclaude.ai%2Fartifact%2FXd9wCSkjQvGnHx9Dq7voJ8">Open in Firefox</a> · <a href="#" class="copyLink">Copy page link</a></p>
+        </div>
+        <div class="panel"><h3>Help and support</h3>
+          <details><summary>Is this real money?</summary><p>No. NovaPay is a simulator. Nothing connects to a bank.</p></details>
+          <details><summary>Where is my data stored?</summary><p>In this browser only (localStorage). Passwords are never saved.</p></details>
+          <details><summary>How do I start over?</summary><p>Use “Reset demo data” on this page.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
